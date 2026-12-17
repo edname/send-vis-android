@@ -78,7 +78,8 @@ F-Droid, so users can switch between the two without reinstalling.
    `metadata/io.github.edname.sendvis.yml` (draft:
    [`fdroiddata/metadata/io.github.edname.sendvis.yml`](fdroiddata/metadata/io.github.edname.sendvis.yml)).
 4. Open the merge request with the "App inclusion" template and tick its checklist. In the description mention: client
-   for the public timvisee/send server (MPL-2.0), configurable server, unit tests, reproducibility check.
+   for the public timvisee/send server (MPL-2.0), the operator's consent (timvisee/send#247), configurable server,
+   unit tests, reproducibility check.
 5. The MR pipeline (`fdroid lint`, `fdroid build`) must pass; answer the reviewers. After the merge the app appears in
    the catalogue within a few days.
 
@@ -87,6 +88,8 @@ F-Droid, so users can switch between the two without reinstalling.
 - **Recent toolchain**: compileSdk 37.2, AGP 9.5.3, Gradle 9.9.4, Kotlin 2.5.0 (OkHttp 5.5 and Compose BOM 2026.12
   need compileSdk ≥ 37.1). If F-Droid's build server lacks them, downgrade the dependencies or wait.
 - **Name**: "Firefox Send" is a Mozilla trademark, so the app is called SendVis and its description says it is not
-  affiliated with Mozilla or with the operator of send.vis.ee. It would be polite to tell Tim Visée (issue on
-  `timvisee/send`) before the MR that the client uses his server by default.
+  affiliated with Mozilla or with the operator of send.vis.ee. Tim Visée, who runs send.vis.ee, agreed to the name
+  and the default server in [timvisee/send#247](https://github.com/timvisee/send/issues/247) (2026-12-17).
+- **Server availability**: send.vis.ee runs on a limited budget; if it closes, users need their own server (the
+  server setting already allows that).
 - No Send v3 client exists in the F-Droid catalogue (index-v2, 2026-12-17), so there is no duplicate.

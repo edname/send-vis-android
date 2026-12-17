@@ -15,7 +15,7 @@ Updated 2026-12-17. Version **0.1.2** (`versionCode` 3); published on [GitHub Re
 | Updates | GitHub installs: the app checks GitHub Releases and offers the APK via the browser; F-Droid installs: F-Droid updates |
 | Source | https://github.com/edname/send-vis-android, branch `main` |
 | Reachability | Main actions in the middle of the screen (tall collapsing header, like One UI); settings stay in the top bar |
-| Name | "SendVis" kept for now; asked the send.vis.ee operator in https://github.com/timvisee/send/issues/247 (2026-12-17, no answer yet) whether the name and default server are fine, rename the display name if not (`applicationId` stays) |
+| Name | "SendVis", with send.vis.ee as the default server: agreed by the operator (Tim Visée) in https://github.com/timvisee/send/issues/247 on 2026-12-17. He noted the service runs on a limited budget and could close if usage grows a lot (no such plans now) |
 | Icon | Filled blue-gradient cloud with a white arrow on white (Lucide shapes); outline version for themed icons |
 | Look | Material 3, one fixed blue palette; light theme and a true-black OLED dark theme (grey cards, dimmed buttons, inverted QR code), following the system setting |
 | Language | Everything in the repository is English, including the app UI (no translations) |

@@ -31,7 +31,10 @@ dimmed buttons and an inverted QR code (a button switches it back to black on wh
 
 SendVis is an independent project, not affiliated with Mozilla or with the operator of send.vis.ee. The server
 software is [timvisee/send](https://github.com/timvisee/send) (MPL-2.0); see also its CLI client
-[ffsend](https://github.com/timvisee/ffsend).
+[ffsend](https://github.com/timvisee/ffsend). The operator of send.vis.ee agreed to the name and to send.vis.ee as the
+default server ([timvisee/send#247](https://github.com/timvisee/send/issues/247)). send.vis.ee is run on a limited
+budget and may not stay online forever; for heavy use, consider running your own Send server and setting it in
+SendVis's settings.
 
 ## Install
 
