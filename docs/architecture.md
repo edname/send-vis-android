@@ -24,7 +24,7 @@ All code lives in `app/src/main/java/io/github/edname/sendvis/`.
 | `data/Store.kt` | `Store`: settings (server, expiry, download limit, auto-upload) and history in SharedPreferences; `HistoryEntry` (one finished upload, JSON-serialised). |
 | `ui/MainActivity.kt` | Entry point and share target: turns `ACTION_SEND` / `ACTION_SEND_MULTIPLE` (streams or text) into ViewModel calls. |
 | `ui/MainViewModel.kt` | All app state and logic: selected files, `Phase` state machine, limits from the server, upload/cancel, history refresh and delete, error messages. |
-| `ui/MainScreen.kt` | Compose UI: file card, expiry/download pickers, progress, result card with QR, history list, QR and settings dialogs, copy/share helpers. |
+| `ui/MainScreen.kt` | Compose UI (large collapsing header so the main actions sit mid-screen, in thumb reach; collapsed while a result is shown): file card, expiry/download pickers, progress, result card with QR, history list, QR and settings dialogs, copy/share helpers. |
 | `ui/Theme.kt` | Material 3 colour schemes: blue light theme and true-black OLED dark theme; dimmed button/switch colours for dark. No wallpaper colours. |
 | `ui/Qr.kt` | `QrCode` composable (ZXing core): black on white in light, inverted in dark; the QR dialog can switch back to black on white. |
 | `ui/Format.kt` | `formatSize()` ("2.5 GB") and `formatDateTime()` (ISO "2026-12-17 14:45", phone time zone), the same in every locale. |

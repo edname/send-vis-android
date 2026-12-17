@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.animate
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -57,7 +58,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -68,8 +70,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -102,15 +107,33 @@ fun MainScreen(vm: MainViewModel) {
         vm.notice?.let { snackbar.showSnackbar(it); vm.notice = null }
     }
 
+    // Reachability: a tall header pushes the main actions down into the thumb zone (middle of the screen);
+    // it collapses to a normal top bar when the list is scrolled.
+    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
+    val headerHeight = (windowHeight * 0.28f).coerceIn(152.dp, 260.dp)
+    // With a result on screen the header collapses, so the QR code sits high and Copy/Share land mid-screen;
+    // it expands again for a new upload.
+    val showingResult = vm.phase is Phase.Done
+    LaunchedEffect(showingResult) {
+        val state = scroll.state
+        val target = if (showingResult) state.heightOffsetLimit else 0f
+        if (state.heightOffsetLimit != -Float.MAX_VALUE) {
+            animate(state.heightOffset, target) { value, _ -> state.heightOffset = value }
+        }
+    }
     Scaffold(
+        modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         topBar = {
-            TopAppBar(
+            LargeTopAppBar(
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
                     IconButton(onClick = { showSettings = true }) {
                         Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.settings))
                     }
                 },
+                expandedHeight = headerHeight,
+                scrollBehavior = scroll,
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },

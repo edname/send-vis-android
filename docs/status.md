@@ -12,6 +12,7 @@ Updated 2026-12-17. Version **0.1.0** (`versionCode` 1), not released yet.
 | Scope | Thin upload client; the server and its web page do everything else |
 | Distribution | Official F-Droid repository (merge request to fdroiddata); reproducible build preferred |
 | Source | https://github.com/edname/send-vis-android, branch `main` |
+| Reachability | Main actions in the middle of the screen (tall collapsing header, like One UI); settings stay in the top bar |
 | Look | Material 3, one fixed blue palette; light theme and a true-black OLED dark theme (grey cards, dimmed buttons, inverted QR code), following the system setting |
 | Language | Everything in the repository is English, including the app UI (no translations) |
 | Protocol reference | timvisee/send (MPL-2.0); ideas from ffsend |

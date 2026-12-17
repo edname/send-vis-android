@@ -26,6 +26,7 @@ dimmed buttons and an inverted QR code (a button switches it back to black on wh
 - Upload history on the phone; delete an upload from the server at any time.
 - Works with any Send v3 server (settings).
 - Light theme and a true-black dark theme for OLED screens.
+- One-handed use: the main buttons sit in the middle of the screen.
 - No ads, no tracking, no Google services. Free software (GPL-3.0).
 
 SendVis is an independent project, not affiliated with Mozilla or with the operator of send.vis.ee. The server
