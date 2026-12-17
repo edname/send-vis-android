@@ -28,7 +28,8 @@ OUT=dist/sendvis-$VERSION.apk
 mkdir -p dist
 
 "$BT/zipalign" -c -P 16 4 "$UNSIGNED"
-"$BT/apksigner" sign --ks "$STORE" --ks-key-alias "$ALIAS" \
+"$BT/apksigner" sign --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true \
+  --ks "$STORE" --ks-key-alias "$ALIAS" \
   --ks-pass env:SENDVIS_STORE_PASS --key-pass env:SENDVIS_KEY_PASS --out "$OUT" "$UNSIGNED"
 rm -f "$OUT.idsig"
 "$BT/apksigner" verify --print-certs "$OUT" | grep -E "certificate (DN|SHA-256 digest)"
