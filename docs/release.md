@@ -91,7 +91,13 @@ F-Droid, so users can switch between the two without reinstalling.
 Notes from the fdroiddata MR template (checked 2026-12-17): `commit` must be the full hash (not a tag), `AuthorName`
 is required, avoid wide categories (only "File Transfer"), title "New app: SendVis", and the inclusion policy asks
 for **at least 6 months of public, active maintenance** unless an exception is declared. The repository went public on
-2026-12-17. The operator's consent goes into the MR as the link to timvisee/send#247.
+2026-12-17. The operator's consent goes into the MR as the link to timvisee/send#247. The policy's exceptions:
+"proven to have some users", the author maintains other F-Droid apps, or the app is for a single event.
+
+**IzzyOnDroid** (requests at https://codeberg.org/IzzyOnDroid/repodata/issues) is not an option: its inclusion policy
+rejects apps whose code was written by generative AI, and the request form asks for the level of AI assistance.
+SendVis's code was written mostly with Claude (see the commit trailers), so it would not qualify. The F-Droid
+Inclusion Policy has no such rule (checked 2026-12-17).
 
 ## Known risks
 
