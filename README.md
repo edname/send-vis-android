@@ -20,7 +20,8 @@ dimmed buttons and an inverted QR code (a button switches it back to black on wh
 - Pick photos or files inside the app.
 - **End-to-end encryption** compatible with the Send web client (AES-128-GCM). The key is only in the part of the
   link after `#`, which never reaches the server — it cannot see file contents or names.
-- Expiry (5 minutes – 3 days) and download limit (1–20), as offered by the server.
+- Expiry (5 minutes – 3 days) and download limit (1–20), as offered by the server; the server's size limit is shown
+  (send.vis.ee: 2.5 GB and 64 files per upload).
 - Progress and cancel; copy, share or show the link as a **QR code**.
 - Upload history on the phone; delete an upload from the server at any time.
 - Works with any Send v3 server (settings).

@@ -5,7 +5,6 @@ import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.text.format.DateUtils
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -74,6 +73,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -225,6 +225,16 @@ private fun FilesCard(vm: MainViewModel, onPickMedia: () -> Unit, onPickFiles: (
                     else stringResource(R.string.upload_n, vm.files.size, formatSize(total))
                 )
             }
+            // Limits come from the server's /config; shown in the error colour once the selection exceeds them.
+            val c = vm.config
+            val over = total > c.maxFileSize || vm.files.size > c.maxFilesPerArchive
+            Text(
+                pluralStringResource(R.plurals.limits_info, c.maxFilesPerArchive, formatSize(c.maxFileSize), c.maxFilesPerArchive),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
@@ -366,11 +376,7 @@ private fun HistoryRow(entry: HistoryEntry, onQr: (String) -> Unit, onDelete: (H
 
 @Composable
 private fun expiryText(entry: HistoryEntry): String {
-    val context = LocalContext.current
-    val time = DateUtils.formatDateTime(
-        context, entry.expiresAt,
-        DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH,
-    )
+    val time = formatDateTime(entry.expiresAt)
     return stringResource(R.string.expiry_info, time, pluralStringResource(R.plurals.downloads, entry.downloadLimit, entry.downloadLimit))
 }
 

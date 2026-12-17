@@ -52,6 +52,10 @@
         <item quantity="one">Too many files: the server accepts only %d file per upload.</item>
         <item quantity="other">Too many files: the server accepts at most %d files per upload.</item>
     </plurals>
+    <plurals name="limits_info">
+        <item quantity="one">Up to %1$s and %2$d file per upload</item>
+        <item quantity="other">Up to %1$s and %2$d files per upload</item>
+    </plurals>
     <plurals name="downloads">
         <item quantity="one">%d download</item>
         <item quantity="other">%d downloads</item>

@@ -18,6 +18,7 @@ build. Lint report: `app/build/reports/lint-results-debug.html`.
 | `SendCryptoTest.encryptedSizeMatchesSendFormula` | Ciphertext size = Send's `encryptedSize()` |
 | `SendCryptoTest.multiRecordRoundTrip` | 3 records encrypt → decrypt, full-size non-final records |
 | `SendCryptoTest.metadataRoundTrip` | Metadata encryption and 64-byte auth key |
+| `FormatTest` | Size and ISO date formatting |
 | `SendClientLiveTest.upload` | Real upload; skipped unless a server is given (below) |
 
 ### Live test against a real server
@@ -87,6 +88,7 @@ For a multi-file upload the blob is a stored (uncompressed) ZIP; each file's byt
 | 2026-12-17 | Emulator: in-app picker, 5-minute expiry, delete from history | upload OK, server returned 404 after delete |
 | 2026-12-17 | Emulator: light and OLED dark theme (main screen, result, settings, QR dialog) | all text and button outlines readable in both |
 | 2026-12-17 | Inverted QR code (dark theme), decoded from a screenshot with ZXing | correct link after inverting back; plain ZXing without its inverted mode does not read it, hence the "Invert colours" button |
+| 2026-12-17 | Emulator: server limits line under Upload, ISO expiry date | "Up to 2.5 GB and 64 files per upload"; "until 2026-12-18 14:47" |
 | 2026-12-17 | Release reproducibility | identical APK from two clean builds and from another directory (see [release.md](release.md#reproducible-build)) |
 
 Not tested yet: a real phone, files of hundreds of MB, Android 12+ (photo picker).

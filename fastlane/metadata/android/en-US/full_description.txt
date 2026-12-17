@@ -8,7 +8,7 @@ How it works:
 Features:
 * Share target for single and multiple files (ACTION_SEND / ACTION_SEND_MULTIPLE), any file type; shared text is uploaded as a .txt file.
 * Pick photos or files inside the app as well.
-* Choose expiry (5 minutes – 3 days) and download limit (1–20), as allowed by the server.
+* Choose expiry (5 minutes – 3 days) and download limit (1–20), as allowed by the server; the size limit (2.5 GB, 64 files on send.vis.ee) is shown before you upload.
 * Upload progress, cancel, retry.
 * Upload history on the device: copy, share, QR code, delete from the server.
 * Any Send v3 server can be used (Settings), e.g. your own.

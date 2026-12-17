@@ -27,7 +27,7 @@ All code lives in `app/src/main/java/io/github/edname/sendvis/`.
 | `ui/MainScreen.kt` | Compose UI: file card, expiry/download pickers, progress, result card with QR, history list, QR and settings dialogs, copy/share helpers. |
 | `ui/Theme.kt` | Material 3 colour schemes: blue light theme and true-black OLED dark theme; dimmed button/switch colours for dark. No wallpaper colours. |
 | `ui/Qr.kt` | `QrCode` composable (ZXing core): black on white in light, inverted in dark; the QR dialog can switch back to black on white. |
-| `ui/Format.kt` | `formatSize()` for human-readable sizes. |
+| `ui/Format.kt` | `formatSize()` ("2.5 GB") and `formatDateTime()` (ISO "2026-12-17 14:45", phone time zone), the same in every locale. |
 
 Other parts of the repository:
 
