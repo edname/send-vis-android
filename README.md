@@ -72,3 +72,6 @@ Issues and pull requests are welcome. Please keep everything in English, use onl
 ## License
 
 [GPL-3.0-only](LICENSE).
+
+The app icon uses the "cloud" and "cloud-upload" shapes from [Lucide](https://lucide.dev) (ISC License,
+[notice](docs/licenses/lucide.txt)).

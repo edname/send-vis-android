@@ -120,8 +120,12 @@ ViewModel functions.
 All are FOSS — app dependencies Apache-2.0; test-only JUnit (EPL-1.0) and org.json (public domain) — and come from
 `google()` or `mavenCentral()`, as F-Droid requires. Versions: `gradle/libs.versions.toml`.
 
-## Store icon
+## Icons
 
-The launcher icon is the vector `res/drawable/ic_launcher_foreground.xml` on a `#0A84FF` background. The 512 px
-store icon `fastlane/metadata/android/en-US/images/icon.png` is rendered from `docs/icon.svg`
-(macOS: `qlmanage -t -s 512 -o /tmp docs/icon.svg`, or `rsvg-convert -w 512 -h 512`). Keep both in sync.
+- Launcher icon: adaptive icon (`res/mipmap-anydpi/ic_launcher.xml`): white background
+  (`drawable/ic_launcher_background.xml`), a filled cloud with a blue diagonal gradient (#2E9BFF → #0052CC) and a
+  white upload arrow (`drawable/ic_launcher_foreground.xml`), shapes from Lucide "cloud" / "cloud-upload".
+  The themed icon on Android 13+ uses the outline `drawable/ic_launcher_monochrome.xml`.
+- Store icon: `docs/icon.svg` (same design) rendered to `fastlane/metadata/android/en-US/images/icon.png`, 512 px
+  (macOS: `qlmanage -t -s 512 -o /tmp docs/icon.svg`, or `rsvg-convert -w 512 -h 512`). Keep both in sync.
+- Lucide is ISC-licensed; its notice is in `docs/licenses/lucide.txt` and must stay with the icon.

@@ -1,9 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Filled blue cloud with a white upload arrow. Cloud outline and arrow from Lucide "cloud" / "cloud-upload"
+  (https://lucide.dev), ISC License, Copyright (c) 2026 Lucide Icons and Contributors (docs/licenses/lucide.txt).
+  The 24-unit glyph is scaled 2.6x into the centre of the 108 dp adaptive icon. Same design as docs/icon.svg.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <!-- padlock-shaped parcel with an upward arrow -->
-    <path android:fillColor="#FFFFFF"
-        android:pathData="M54,30 L70,48 L60,48 L60,62 L48,62 L48,48 L38,48 Z" />
-    <path android:fillColor="#FFFFFF"
-        android:pathData="M34,66 L74,66 A4,4 0 0 1 78,70 L78,74 A4,4 0 0 1 74,78 L34,78 A4,4 0 0 1 30,74 L30,70 A4,4 0 0 1 34,66 Z" />
+    <group android:translateX="22.8" android:translateY="22.8" android:scaleX="2.6" android:scaleY="2.6">
+        <path android:pathData="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"
+            android:strokeWidth="1.2" android:strokeLineJoin="round">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="2" android:startY="3" android:endX="22" android:endY="21"
+                    android:startColor="#FF2E9BFF" android:endColor="#FF0052CC" />
+            </aapt:attr>
+            <aapt:attr name="android:strokeColor">
+                <gradient android:type="linear" android:startX="2" android:startY="3" android:endX="22" android:endY="21"
+                    android:startColor="#FF2E9BFF" android:endColor="#FF0052CC" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M12 17.2v-6.4M9.2 13.4l2.8 -2.8l2.8 2.8" android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
 </vector>

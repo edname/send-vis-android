@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-17. Version **0.1.0** (`versionCode` 1), not released yet.
+Updated 2026-12-17. Version **0.1.1** (`versionCode` 2); tags `v0.1.0`, `v0.1.1` pushed, GitHub release upload pending.
 
 ## Decisions
 
@@ -15,6 +15,8 @@ Updated 2026-12-17. Version **0.1.0** (`versionCode` 1), not released yet.
 | Updates | GitHub installs: the app checks GitHub Releases and offers the APK via the browser; F-Droid installs: F-Droid updates |
 | Source | https://github.com/edname/send-vis-android, branch `main` |
 | Reachability | Main actions in the middle of the screen (tall collapsing header, like One UI); settings stay in the top bar |
+| Name | "SendVis" kept for now; ask the send.vis.ee operator (timvisee/send) whether the name is fine, rename the display name if not (`applicationId` stays) |
+| Icon | Filled blue-gradient cloud with a white arrow on white (Lucide shapes); outline version for themed icons |
 | Look | Material 3, one fixed blue palette; light theme and a true-black OLED dark theme (grey cards, dimmed buttons, inverted QR code), following the system setting |
 | Language | Everything in the repository is English, including the app UI (no translations) |
 | Protocol reference | timvisee/send (MPL-2.0); ideas from ffsend |
@@ -30,7 +32,7 @@ Updated 2026-12-17. Version **0.1.0** (`versionCode` 1), not released yet.
 
 ## Next steps
 
-1. Publish v0.1.0 on GitHub Releases (`scripts/release.sh`, upload by hand — [release.md](release.md#publishing-on-github)).
+1. Publish v0.1.1 (and optionally v0.1.0, to see the update notice) on GitHub Releases (`scripts/release.sh`, upload by hand — [release.md](release.md#publishing-on-github)).
 2. Check the update card against the real release (a local build with a lower version).
 3. Run `fdroid lint` / `fdroid build`, open the fdroiddata merge request.
 4. Test on a real phone (Android 12+) and with large files (hundreds of MB).

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Themed icon (Android 13+): only the shape counts, so the outline version is used.
+  Lucide "cloud-upload" (https://lucide.dev), ISC License, Copyright (c) 2026 Lucide Icons and Contributors.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="25.2" android:translateY="25.2" android:scaleX="2.4" android:scaleY="2.4">
+        <path android:pathData="M12 13v8M5 16.75A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742M9 16l3 -3l3 3"
+            android:strokeColor="#FFFFFFFF" android:strokeWidth="2" android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>
