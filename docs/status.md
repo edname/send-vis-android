@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-17. Version **0.1.1** (`versionCode` 2); tags `v0.1.0`, `v0.1.1` pushed, GitHub release upload pending.
+Updated 2026-12-17. Version **0.1.1** (`versionCode` 2); published on [GitHub Releases](https://github.com/edname/send-vis-android/releases/tag/v0.1.1) (`v0.1.0` is only a tag).
 
 ## Decisions
 
@@ -32,10 +32,8 @@ Updated 2026-12-17. Version **0.1.1** (`versionCode` 2); tags `v0.1.0`, `v0.1.1`
 
 ## Next steps
 
-1. Publish v0.1.1 (and optionally v0.1.0, to see the update notice) on GitHub Releases (`scripts/release.sh`, upload by hand — [release.md](release.md#publishing-on-github)).
-2. Check the update card against the real release (a local build with a lower version).
-3. Run `fdroid lint` / `fdroid build`, open the fdroiddata merge request.
-4. Test on a real phone (Android 12+) and with large files (hundreds of MB).
+1. Run `fdroid lint` / `fdroid build`, open the fdroiddata merge request.
+2. Test on a real phone (Android 12+) and with large files (hundreds of MB).
 
 ## Backlog
 

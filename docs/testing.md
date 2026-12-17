@@ -91,6 +91,8 @@ For a multi-file upload the blob is a stored (uncompressed) ZIP; each file's byt
 | 2026-12-17 | Inverted QR code (dark theme), decoded from a screenshot with ZXing | correct link after inverting back; plain ZXing without its inverted mode does not read it, hence the "Invert colours" button |
 | 2026-12-17 | Emulator: server limits line under Upload, ISO expiry date | "Up to 2.5 GB and 64 files per upload"; "until 2026-12-18 14:47" |
 | 2026-12-17 | Emulator: header layout | start: Photos/Files and Upload at about 45–65 % of screen height; result: header collapses, Copy/Share at about 53 % |
+| 2026-12-17 | GitHub release v0.1.1 | downloaded APK has the same SHA-256 as the local build (db69da18…d1d2) |
+| 2026-12-17 | Emulator: update notice (temporary build 0.0.9) | card "SendVis 0.1.1 is available"; Download opens the APK URL in the browser; Later hides it after restart |
 | 2026-12-17 | Release reproducibility | identical APK from two clean builds and from another directory (see [release.md](release.md#reproducible-build)) |
 
 Not tested yet: a real phone, files of hundreds of MB, Android 12+ (photo picker).
