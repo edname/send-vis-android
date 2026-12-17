@@ -40,6 +40,6 @@ Updated 2026-12-17. Version **0.1.0** (`versionCode` 1), not released yet.
 - Show remaining downloads / time in the history from `/api/info` (today only used to drop gone entries).
 - Open Send links in the app and download with decryption (`/api/metadata`, `/api/download`).
 - Choose another public server from the `timvisee/send-instances` list in the settings.
-- More store screenshots (now: result screen in light and dark).
+- More store screenshots (now: start and result screens in light and dark).
 - Check the inverted QR code with several real scanner apps.
 - `targetSdk` 37 once tested.

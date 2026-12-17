@@ -4,7 +4,15 @@ Share photos and files from your Android phone through [Send](https://github.com
 public instance **https://send.vis.ee**. Files are encrypted on the phone, uploaded, and you get a link that expires
 on its own. The recipient only needs a web browser.
 
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="270" alt="SendVis after an upload: link, QR code and history">
+## Screenshots
+
+Follows the system setting. The dark theme is **true black** for OLED screens: black background, dark grey cards,
+dimmed buttons and an inverted QR code (a button switches it back to black on white for old scanner apps).
+
+| | Light | Dark (OLED) |
+|---|:---:|:---:|
+| **Start** | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="240" alt="Main screen, light theme"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="240" alt="Main screen, true-black dark theme"> |
+| **Uploaded** | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="240" alt="Link and QR code after an upload, light theme"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="240" alt="Link and inverted QR code after an upload, dark theme"> |
 
 ## Features
 
