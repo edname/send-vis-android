@@ -31,6 +31,6 @@ mkdir -p dist
 "$BT/apksigner" sign --ks "$STORE" --ks-key-alias "$ALIAS" \
   --ks-pass env:SENDVIS_STORE_PASS --key-pass env:SENDVIS_KEY_PASS --out "$OUT" "$UNSIGNED"
 rm -f "$OUT.idsig"
-"$BT/apksigner" verify --print-certs "$OUT" | grep -E "Signer #1 certificate (DN|SHA-256)"
+"$BT/apksigner" verify --print-certs "$OUT" | grep -E "certificate (DN|SHA-256 digest)"
 (cd dist && shasum -a 256 "sendvis-$VERSION.apk" > "sendvis-$VERSION.apk.sha256" && cat "sendvis-$VERSION.apk.sha256")
 echo "Ready: $OUT (tag v$VERSION, upload to the GitHub release)"
