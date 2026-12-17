@@ -32,7 +32,7 @@ Updated 2026-12-17. Version **0.1.2** (`versionCode` 3); published on [GitHub Re
 
 ## Next steps
 
-1. Run `fdroid lint` / `fdroid build`, open the fdroiddata merge request.
+1. Open the fdroiddata merge request (`fdroid lint` and a local `fdroid build` with the reproducibility check pass; [release.md](release.md#first-submission-to-f-droid)).
 2. Test with large files (hundreds of MB) on a real phone; gallery sharing on a real phone already works (v0.1.1).
 
 ## Backlog

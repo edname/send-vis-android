@@ -95,6 +95,8 @@ For a multi-file upload the blob is a stored (uncompressed) ZIP; each file's byt
 | 2026-12-17 | Emulator: update notice (temporary build 0.0.9) | card "SendVis 0.1.1 is available"; Download opens the APK URL in the browser; Later hides it after restart |
 | 2026-12-17 | Real phone, release v0.1.1 from GitHub | installed from the release; sharing photos from the gallery uploads and gives a link |
 | 2026-12-17 | Emulator: history refresh on return (0.1.2) | upload removed on the server from another machine while the app was in the background; returning to the app removed it from "Your uploads" without a restart |
+| 2026-12-17 | `fdroid lint` (fdroidserver 2.4.6, current fdroiddata) | no findings; `rewritemeta` only drops comments |
+| 2026-12-17 | `fdroid build -l io.github.edname.sendvis:3` (local, macOS) | built from tag `v0.1.2`, "compared built binary to supplied reference binary successfully", allowed signer 6888fdfe…1c1c |
 | 2026-12-17 | Release reproducibility | identical APK from two clean builds and from another directory (see [release.md](release.md#reproducible-build)) |
 
 Not tested yet: a real phone, files of hundreds of MB, Android 12+ (photo picker).

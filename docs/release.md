@@ -72,8 +72,11 @@ F-Droid, so users can switch between the two without reinstalling.
    git clone https://gitlab.com/fdroid/fdroiddata.git && cd fdroiddata
    cp <path-to-this-repo>/docs/fdroiddata/metadata/io.github.edname.sendvis.yml metadata/
    fdroid readmeta && fdroid lint io.github.edname.sendvis && fdroid rewritemeta io.github.edname.sendvis
-   fdroid build -v -l io.github.edname.sendvis   # needs fdroidserver + Android SDK, or the fdroidserver docker image
+   fdroid build -v -l --no-tarball io.github.edname.sendvis   # needs fdroidserver + Android SDK
    ```
+   With fdroidserver from PyPI, `config.yml` needs `sdk_path`, `java_paths` (JDK 21) and `gradle:` pointing to a
+   Gradle 9.9.4 binary: the PyPI package lacks `gradlew-fdroid`, and the scanner deletes `gradle-wrapper.jar`.
+   Success ends with "compared built binary to supplied reference binary successfully".
 3. Fork https://gitlab.com/fdroid/fdroiddata, create branch `io.github.edname.sendvis`, commit "New app: SendVis" adding
    `metadata/io.github.edname.sendvis.yml` (copy of
    [`fdroiddata/metadata/io.github.edname.sendvis.yml`](fdroiddata/metadata/io.github.edname.sendvis.yml); it is kept
