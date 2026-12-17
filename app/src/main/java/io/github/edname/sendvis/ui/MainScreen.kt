@@ -1,0 +1,430 @@
+package io.github.edname.sendvis.ui
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.text.format.DateUtils
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
+import io.github.edname.sendvis.BuildConfig
+import io.github.edname.sendvis.R
+import io.github.edname.sendvis.data.HistoryEntry
+import io.github.edname.sendvis.data.Store
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(vm: MainViewModel) {
+    val snackbar = remember { SnackbarHostState() }
+    var showSettings by remember { mutableStateOf(false) }
+    var qrFor by remember { mutableStateOf<String?>(null) }
+
+    val pickMedia = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { vm.addUris(it) }
+    val pickFiles = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { vm.addUris(it) }
+
+    val view = LocalView.current
+    val uploading = vm.phase is Phase.Uploading
+    DisposableEffect(uploading) {
+        view.keepScreenOn = uploading
+        onDispose { view.keepScreenOn = false }
+    }
+    LaunchedEffect(vm.notice) {
+        vm.notice?.let { snackbar.showSnackbar(it); vm.notice = null }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.app_name)) },
+                actions = {
+                    IconButton(onClick = { showSettings = true }) {
+                        Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.settings))
+                    }
+                },
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbar) },
+    ) { padding ->
+        LazyColumn(
+            contentPadding = PaddingValues(
+                start = 16.dp, end = 16.dp, top = padding.calculateTopPadding() + 8.dp,
+                bottom = padding.calculateBottomPadding() + 24.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            when (val p = vm.phase) {
+                is Phase.Done -> item { ResultCard(p.entry, onQr = { qrFor = it }, onNew = vm::reset) }
+                is Phase.Uploading -> item { ProgressCard(vm, p) }
+                is Phase.Failed -> item { ErrorCard(p.message, onRetry = vm::upload, onDismiss = vm::dismissError) }
+                else -> {}
+            }
+            if (vm.phase !is Phase.Done && vm.phase !is Phase.Uploading) {
+                item {
+                    FilesCard(
+                        vm,
+                        onPickMedia = {
+                            pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
+                        },
+                        onPickFiles = { pickFiles.launch(arrayOf("*/*")) },
+                    )
+                }
+            }
+            if (vm.history.isNotEmpty()) {
+                item {
+                    Text(
+                        stringResource(R.string.history),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+                items(vm.history, key = { it.id }) { HistoryRow(it, onQr = { link -> qrFor = link }, onDelete = vm::delete) }
+            }
+            item {
+                Text(
+                    stringResource(R.string.footer, vm.server.toUri().host ?: vm.server),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+        }
+    }
+
+    qrFor?.let { QrDialog(it, onDismiss = { qrFor = null }) }
+    if (showSettings) SettingsDialog(vm, onDismiss = { showSettings = false })
+}
+
+@Composable
+private fun FilesCard(vm: MainViewModel, onPickMedia: () -> Unit, onPickFiles: () -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (vm.files.isEmpty()) {
+                Text(stringResource(R.string.intro), style = MaterialTheme.typography.bodyMedium)
+            }
+            vm.files.forEach { f ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(f.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            formatSize(f.size), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    IconButton(onClick = { vm.remove(f) }) {
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.remove))
+                    }
+                }
+            }
+            if (vm.phase is Phase.Preparing) LinearProgressIndicator(Modifier.fillMaxWidth())
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilledTonalButton(onClick = onPickMedia) { Text(stringResource(R.string.add_photos)) }
+                FilledTonalButton(onClick = onPickFiles) { Text(stringResource(R.string.add_files)) }
+            }
+            HorizontalDivider(Modifier.padding(vertical = 4.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Choice(
+                    label = stringResource(R.string.expires_after),
+                    value = vm.expireSeconds,
+                    options = vm.config.expireTimes.filter { it <= vm.config.maxExpireSeconds },
+                    text = { expireLabel(it) },
+                    onPick = vm::setExpire,
+                )
+                Choice(
+                    label = stringResource(R.string.downloads),
+                    value = vm.downloads,
+                    options = vm.config.downloadCounts.filter { it <= vm.config.maxDownloads },
+                    text = { pluralStringResource(R.plurals.downloads, it, it) },
+                    onPick = vm::setDownloadLimit,
+                )
+            }
+            val total = vm.files.sumOf { it.size }
+            Button(
+                onClick = vm::upload,
+                enabled = vm.files.isNotEmpty() && vm.phase is Phase.Idle,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    if (vm.files.isEmpty()) stringResource(R.string.upload)
+                    else stringResource(R.string.upload_n, vm.files.size, formatSize(total))
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Choice(label: String, value: Int, options: List<Int>, text: @Composable (Int) -> String, onPick: (Int) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Column {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Box {
+            OutlinedButton(onClick = { open = true }) { Text(text(value)) }
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                options.forEach { o ->
+                    DropdownMenuItem(text = { Text(text(o)) }, onClick = { onPick(o); open = false })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun expireLabel(seconds: Int): String = when {
+    seconds % 86_400 == 0 -> pluralStringResource(R.plurals.days, seconds / 86_400, seconds / 86_400)
+    seconds % 3600 == 0 -> pluralStringResource(R.plurals.hours, seconds / 3600, seconds / 3600)
+    else -> pluralStringResource(R.plurals.minutes, seconds / 60, seconds / 60)
+}
+
+@Composable
+private fun ProgressCard(vm: MainViewModel, p: Phase.Uploading) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val fraction = if (p.total > 0) (p.sent.toFloat() / p.total).coerceIn(0f, 1f) else 0f
+            Text(stringResource(R.string.uploading), style = MaterialTheme.typography.titleMedium)
+            vm.files.forEach { Text("• ${it.name}", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
+            Text("${(fraction * 100).toInt()} %  ·  ${formatSize(p.sent)} / ${formatSize(p.total)}")
+            OutlinedButton(onClick = vm::cancel) { Text(stringResource(R.string.cancel)) }
+        }
+    }
+}
+
+@Composable
+private fun ErrorCard(message: String, onRetry: () -> Unit, onDismiss: () -> Unit) {
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(message, color = MaterialTheme.colorScheme.onErrorContainer)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ResultCard(entry: HistoryEntry, onQr: (String) -> Unit, onNew: () -> Unit) {
+    val context = LocalContext.current
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.done_title), style = MaterialTheme.typography.titleMedium)
+            Text(expiryText(entry), style = MaterialTheme.typography.bodySmall)
+            SelectionContainer {
+                Text(entry.link, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
+            }
+            Box(
+                Modifier.fillMaxWidth(0.6f).align(Alignment.CenterHorizontally).aspectRatio(1f).background(Color.White),
+            ) {
+                val qr = remember(entry.link) { qrBitmap(entry.link) }
+                Image(qr, contentDescription = stringResource(R.string.qr), filterQuality = FilterQuality.None,
+                    modifier = Modifier.fillMaxWidth().aspectRatio(1f))
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { copyLink(context, entry.link) }) { Text(stringResource(R.string.copy)) }
+                FilledTonalButton(onClick = { shareLink(context, entry) }) {
+                    Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.share))
+                }
+                OutlinedButton(onClick = { onQr(entry.link) }) { Text(stringResource(R.string.qr)) }
+            }
+            TextButton(onClick = onNew) { Text(stringResource(R.string.new_upload)) }
+        }
+    }
+}
+
+@Composable
+private fun HistoryRow(entry: HistoryEntry, onQr: (String) -> Unit, onDelete: (HistoryEntry) -> Unit) {
+    val context = LocalContext.current
+    var confirm by remember { mutableStateOf(false) }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(entry.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        "${formatSize(entry.size)} · ${expiryText(entry)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                IconButton(onClick = { confirm = true }) {
+                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.delete))
+                }
+            }
+            Row {
+                TextButton(onClick = { copyLink(context, entry.link) }) { Text(stringResource(R.string.copy)) }
+                TextButton(onClick = { shareLink(context, entry) }) { Text(stringResource(R.string.share)) }
+                TextButton(onClick = { onQr(entry.link) }) { Text(stringResource(R.string.qr)) }
+            }
+        }
+    }
+    if (confirm) {
+        AlertDialog(
+            onDismissRequest = { confirm = false },
+            title = { Text(stringResource(R.string.delete_title)) },
+            text = { Text(stringResource(R.string.delete_text, entry.name)) },
+            confirmButton = { TextButton(onClick = { confirm = false; onDelete(entry) }) { Text(stringResource(R.string.delete)) } },
+            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+}
+
+@Composable
+private fun expiryText(entry: HistoryEntry): String {
+    val context = LocalContext.current
+    val time = DateUtils.formatDateTime(
+        context, entry.expiresAt,
+        DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH,
+    )
+    return stringResource(R.string.expiry_info, time, pluralStringResource(R.plurals.downloads, entry.downloadLimit, entry.downloadLimit))
+}
+
+@Composable
+private fun QrDialog(link: String, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
+        text = {
+            Box(Modifier.fillMaxWidth().aspectRatio(1f).background(Color.White)) {
+                val qr = remember(link) { qrBitmap(link) }
+                Image(qr, contentDescription = stringResource(R.string.qr), filterQuality = FilterQuality.None,
+                    modifier = Modifier.fillMaxWidth().aspectRatio(1f))
+            }
+        },
+    )
+}
+
+@Composable
+private fun SettingsDialog(vm: MainViewModel, onDismiss: () -> Unit) {
+    var server by remember { mutableStateOf(vm.server) }
+    var invalid by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = server,
+                    onValueChange = { server = it; invalid = false },
+                    label = { Text(stringResource(R.string.server)) },
+                    supportingText = { Text(stringResource(if (invalid) R.string.server_invalid else R.string.server_hint)) },
+                    isError = invalid,
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (server.trimEnd('/') != Store.DEFAULT_SERVER) {
+                    TextButton(onClick = { server = Store.DEFAULT_SERVER }) { Text(stringResource(R.string.server_reset)) }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.auto_upload), Modifier.weight(1f))
+                    Switch(checked = vm.autoUpload, onCheckedChange = vm::changeAutoUpload)
+                }
+                Text(
+                    stringResource(R.string.about, BuildConfig.VERSION_NAME),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { if (vm.setServerUrl(server)) onDismiss() else invalid = true }) {
+                Text(stringResource(R.string.save))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+private fun copyLink(context: Context, link: String) {
+    val cm = context.getSystemService(ClipboardManager::class.java)
+    cm.setPrimaryClip(ClipData.newPlainText("Send", link))
+    // Android 13+ shows its own clipboard confirmation.
+    if (android.os.Build.VERSION.SDK_INT < 33) Toast.makeText(context, R.string.copied, Toast.LENGTH_SHORT).show()
+}
+
+private fun shareLink(context: Context, entry: HistoryEntry) {
+    val send = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, entry.link)
+        putExtra(Intent.EXTRA_SUBJECT, entry.name)
+    }
+    val chooser = Intent.createChooser(send, null).apply {
+        // Do not offer SendVis itself as a target for its own link.
+        putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(context, MainActivity::class.java)))
+    }
+    context.startActivity(chooser)
+}

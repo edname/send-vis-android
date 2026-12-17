@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">SendVis</string>
+    <string name="share_label">Upload to Send</string>
+    <string name="settings">Settings</string>
+    <string name="intro">Pick photos or files, or share them to SendVis from the gallery. They are encrypted on this phone and uploaded to Send; you get a link that expires.</string>
+    <string name="add_photos">Photos</string>
+    <string name="add_files">Files</string>
+    <string name="remove">Remove</string>
+    <string name="expires_after">Expires after</string>
+    <string name="downloads">Downloads</string>
+    <string name="upload">Upload</string>
+    <string name="upload_n">Upload %1$d (%2$s)</string>
+    <string name="uploading">Encrypting and uploading…</string>
+    <string name="cancel">Cancel</string>
+    <string name="retry">Try again</string>
+    <string name="close">Close</string>
+    <string name="done_title">Uploaded. Your link:</string>
+    <string name="copy">Copy</string>
+    <string name="copied">Link copied</string>
+    <string name="share">Share</string>
+    <string name="qr">QR code</string>
+    <string name="new_upload">New upload</string>
+    <string name="history">Your uploads</string>
+    <string name="delete">Delete</string>
+    <string name="delete_title">Delete upload?</string>
+    <string name="delete_text">“%1$s” will be deleted from the server and the link will stop working.</string>
+    <string name="expiry_info">until %1$s or %2$s</string>
+    <string name="text_file_name">text</string>
+    <string name="server">Send server</string>
+    <string name="server_hint">Any Send v3 server (timvisee/send)</string>
+    <string name="server_invalid">Enter an https:// address</string>
+    <string name="server_reset">Use send.vis.ee</string>
+    <string name="auto_upload">Upload immediately when files are shared to SendVis</string>
+    <string name="save">Save</string>
+    <string name="about">SendVis %1$s · free software (GPL-3.0). Not affiliated with Mozilla or the server operator.</string>
+    <string name="footer">Files are end-to-end encrypted; %1$s never sees their content or names.</string>
+    <string name="error_too_big">Too large: the server accepts at most %1$s per upload.</string>
+    <string name="error_rejected">The server refused the upload settings (expiry or download limit).</string>
+    <string name="error_network">Network error: %1$s</string>
+    <string name="error_upload">Upload failed: %1$s</string>
+    <plurals name="n_files">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
+    <plurals name="files_skipped">
+        <item quantity="one">%d file could not be added (empty or unreadable)</item>
+        <item quantity="other">%d files could not be added (empty or unreadable)</item>
+    </plurals>
+    <plurals name="error_too_many">
+        <item quantity="one">Too many files: the server accepts only %d file per upload.</item>
+        <item quantity="other">Too many files: the server accepts at most %d files per upload.</item>
+    </plurals>
+    <plurals name="downloads">
+        <item quantity="one">%d download</item>
+        <item quantity="other">%d downloads</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+</resources>

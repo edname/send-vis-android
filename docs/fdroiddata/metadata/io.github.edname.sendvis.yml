@@ -1,0 +1,31 @@
+# Draft for https://gitlab.com/fdroid/fdroiddata (copy to metadata/io.github.edname.sendvis.yml in the MR).
+# Descriptions, icon and screenshots come from fastlane/metadata/android in the source repo.
+Categories:
+  - File Transfer
+  - Internet
+License: GPL-3.0-only
+SourceCode: https://github.com/edname/send-vis-android
+IssueTracker: https://github.com/edname/send-vis-android/issues
+Changelog: https://github.com/edname/send-vis-android/tree/HEAD/fastlane/metadata/android/en-US/changelogs
+
+AutoName: SendVis
+
+RepoType: git
+Repo: https://github.com/edname/send-vis-android.git
+# Reproducible builds (optional, after the first upstream-signed release exists):
+# Binaries: https://github.com/edname/send-vis-android/releases/download/v%v/sendvis-%v.apk
+
+Builds:
+  - versionName: 0.1.0
+    versionCode: 1
+    commit: v0.1.0
+    subdir: app
+    gradle:
+      - yes
+
+# AllowedAPKSigningKeys: <sha256 of the upstream signing certificate, only together with Binaries>
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 0.1.0
+CurrentVersionCode: 1

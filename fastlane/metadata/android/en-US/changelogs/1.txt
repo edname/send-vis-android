@@ -1,0 +1,1 @@
+First release: share photos and files to a Send server, encrypted on the phone; link, QR code, history.

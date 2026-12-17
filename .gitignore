@@ -1,0 +1,20 @@
+.gradle/
+build/
+/local.properties
+.idea/
+*.iml
+.DS_Store
+.kotlin/
+captures/
+
+# Secrets: never commit signing keys or credentials (public repo)
+*.jks
+*.keystore
+*.p12
+*.pem
+keystore.properties
+release.properties
+signing.properties
+.env
+.env.*
+google-services.json
