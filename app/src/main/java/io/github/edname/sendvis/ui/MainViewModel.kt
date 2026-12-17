@@ -13,6 +13,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import io.github.edname.sendvis.BuildConfig
 import io.github.edname.sendvis.R
 import io.github.edname.sendvis.data.HistoryEntry
 import io.github.edname.sendvis.data.Store
@@ -22,6 +23,8 @@ import io.github.edname.sendvis.send.SendClient
 import io.github.edname.sendvis.send.SendException
 import io.github.edname.sendvis.send.ServerConfig
 import io.github.edname.sendvis.send.UploadSource
+import io.github.edname.sendvis.update.Release
+import io.github.edname.sendvis.update.UpdateChecker
 import java.io.File
 import java.io.IOException
 
@@ -51,6 +54,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var history by mutableStateOf(store.history.filter { it.expiresAt > System.currentTimeMillis() })
         private set
+    /** Updates come from F-Droid for copies it installed; the GitHub check is then hidden. */
+    val fromFdroid = UpdateChecker.installedFromFdroid(app)
+    var checkUpdates by mutableStateOf(store.checkUpdates)
+        private set
+    /** A newer release on GitHub, shown as a card until downloaded or skipped. */
+    var update by mutableStateOf<Release?>(null)
+        private set
     /** One-shot notice for a snackbar (e.g. skipped files). */
     var notice by mutableStateOf<String?>(null)
 
@@ -60,6 +70,27 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         applyConfig(ServerConfig.FALLBACK)
         loadConfig()
         refreshHistory()
+        checkForUpdate()
+    }
+
+    private fun checkForUpdate() {
+        if (fromFdroid || !checkUpdates) return
+        viewModelScope.launch {
+            val r = withContext(Dispatchers.IO) { UpdateChecker.newerThan(BuildConfig.VERSION_NAME) }
+            if (r != null && r.version != store.skippedVersion) update = r
+        }
+    }
+
+    fun changeCheckUpdates(on: Boolean) {
+        checkUpdates = on
+        store.checkUpdates = on
+        if (on) checkForUpdate() else update = null
+    }
+
+    /** "Later": hide this version for good; the next one is offered again. */
+    fun skipUpdate() {
+        store.skippedVersion = update?.version
+        update = null
     }
 
     /** Drops history entries the server no longer has (download limit reached, expired or deleted elsewhere). */
@@ -211,7 +242,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         store.history = history
         if ((phase as? Phase.Done)?.entry?.id == entry.id) phase = Phase.Idle
         viewModelScope.launch(Dispatchers.IO) {
-            runCatching { SendClient(entry.server).delete(entry.id, entry.ownerToken) }
+            // Best effort: the entry is already gone locally; if the server is unreachable the upload simply expires.
+            try { SendClient(entry.server).delete(entry.id, entry.ownerToken) } catch (_: IOException) {}
         }
     }
 

@@ -18,6 +18,7 @@ build. Lint report: `app/build/reports/lint-results-debug.html`.
 | `SendCryptoTest.encryptedSizeMatchesSendFormula` | Ciphertext size = Send's `encryptedSize()` |
 | `SendCryptoTest.multiRecordRoundTrip` | 3 records encrypt → decrypt, full-size non-final records |
 | `SendCryptoTest.metadataRoundTrip` | Metadata encryption and 64-byte auth key |
+| `UpdateCheckerTest` | Version comparison, parsing GitHub's latest-release JSON, pre-releases ignored |
 | `FormatTest` | Size and ISO date formatting |
 | `SendClientLiveTest.upload` | Real upload; skipped unless a server is given (below) |
 

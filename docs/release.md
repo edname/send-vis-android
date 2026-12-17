@@ -14,8 +14,9 @@ https://gitlab.com/fdroid/fdroiddata), built by F-Droid from this repository's g
 1. `./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease` passes ([testing.md](testing.md)).
 2. Bump `versionCode` / `versionName`; add `changelogs/<versionCode>.txt`; update [status.md](status.md).
 3. Commit, then tag and push: `git tag -a vX.Y.Z -m "SendVis X.Y.Z" && git push origin main vX.Y.Z`.
-4. First release only: submit the F-Droid merge request (below). Later releases: the F-Droid bot picks up the new tag
-   (`UpdateCheckMode: Tags`, `AutoUpdateMode: Version`) — nothing else to do.
+4. Build, sign and upload the APK to GitHub Releases ([below](#publishing-on-github)).
+5. First release only: submit the F-Droid merge request (below). Later releases: the F-Droid bot picks up the new tag
+   (`UpdateCheckMode: Tags`, `AutoUpdateMode: Version`) and builds it; it publishes our APK once its build matches.
 
 ## F-Droid inclusion policy
 
@@ -38,14 +39,30 @@ Checked on 2026-12-17:
   `assets/dexopt/baseline.prof`.
 - Not checked yet: another OS / JDK (F-Droid builds on Debian with JDK 17/21).
 
-Signing options — decide before the first F-Droid release, because the signing key cannot change later:
+## Signing
 
-1. **F-Droid signs** (simplest): nothing else needed.
-2. **Our signature, reproducible**: sign the release APK with our own key (kept outside the repository, backed up,
-   never committed — `.gitignore` already blocks `*.jks`, `*.keystore`, `keystore.properties`), attach it to the
-   GitHub release as `sendvis-X.Y.Z.apk`, and enable `Binaries:` and `AllowedAPKSigningKeys:` (certificate SHA-256
-   from `apksigner verify --print-certs`) in the F-Droid metadata. F-Droid then publishes our APK when its own build
-   matches byte for byte, so users can switch between GitHub and F-Droid builds.
+Decision: **our own release key, reproducible build.** The same signed APK is published on GitHub Releases and by
+F-Droid, so users can switch between the two without reinstalling.
+
+- Key: RSA 4096, alias `sendvis`, certificate `CN=SendVis`, valid until 2056.
+  Certificate SHA-256: `6888fdfef730b2bf0b0e7f4ca135d72af8956e3326c2e2018a3a4e9062951c1c`
+  (also `AllowedAPKSigningKeys` in the F-Droid metadata; users can compare it with
+  `apksigner verify --print-certs sendvis-X.Y.Z.apk`).
+- The keystore and its passwords live **outside the repository** in a properties file (format in
+  `scripts/release.sh`). Keep an offline backup: if the key is lost, no update can ever be installed over existing
+  copies. Never commit it — `.gitignore` blocks `*.jks`, `*.keystore`, `*-release.properties`, `signing.properties` and `dist/`.
+- `scripts/release.sh` builds the unsigned release APK exactly as F-Droid does, checks alignment, signs a copy with
+  `apksigner` (v2/v3 signature, as `minSdk` is 26) and writes `dist/sendvis-X.Y.Z.apk` plus `.sha256`.
+
+## Publishing on GitHub
+
+1. Release checklist steps 1–3 (version, changelog, commit, tag pushed).
+2. `SENDVIS_SIGNING=<path to the signing properties file> scripts/release.sh` (needs a clean working tree).
+3. On GitHub: **Releases → Draft a new release**, choose tag `vX.Y.Z`, title `SendVis X.Y.Z`, paste the changelog,
+   attach `dist/sendvis-X.Y.Z.apk` (exact name — F-Droid's `Binaries:` URL and the in-app update check rely on it)
+   and `sendvis-X.Y.Z.apk.sha256`, **Publish release**.
+4. Installed copies that did not come from F-Droid see "SendVis X.Y.Z is available" on next start
+   ([architecture.md](architecture.md#update-check)).
 
 ## First submission to F-Droid
 

@@ -61,6 +61,16 @@ class Store(context: Context) {
         get() = prefs.getBoolean("autoUpload", true)
         set(value) = prefs.edit { putBoolean("autoUpload", value) }
 
+    /** Look for a newer version on GitHub when the app starts (not used for F-Droid installs). */
+    var checkUpdates: Boolean
+        get() = prefs.getBoolean("checkUpdates", true)
+        set(value) = prefs.edit { putBoolean("checkUpdates", value) }
+
+    /** Version the user chose to skip with "Later"; it is not offered again. */
+    var skippedVersion: String?
+        get() = prefs.getString("skippedVersion", null)
+        set(value) = prefs.edit { putString("skippedVersion", value) }
+
     var history: List<HistoryEntry>
         get() {
             val raw = prefs.getString("history", null) ?: return emptyList()

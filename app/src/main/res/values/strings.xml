@@ -21,6 +21,13 @@
     <string name="share">Share</string>
     <string name="qr">QR code</string>
     <string name="qr_invert">Invert colours</string>
+    <string name="update_title">SendVis %1$s is available</string>
+    <string name="update_text">The download opens in your browser; Android then asks to install it over this version.</string>
+    <string name="update_download">Download</string>
+    <string name="update_whats_new">What’s new</string>
+    <string name="update_later">Later</string>
+    <string name="check_updates">Check GitHub for new versions</string>
+    <string name="updates_fdroid">Installed from F-Droid: updates come through F-Droid.</string>
     <string name="new_upload">New upload</string>
     <string name="history">Your uploads</string>
     <string name="delete">Delete</string>

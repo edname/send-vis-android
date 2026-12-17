@@ -10,7 +10,9 @@ Updated 2026-12-17. Version **0.1.0** (`versionCode` 1), not released yet.
 | License | GPL-3.0-only |
 | Server | Default `https://send.vis.ee` (public timvisee/send instance), configurable to any Send v3 server |
 | Scope | Thin upload client; the server and its web page do everything else |
-| Distribution | Official F-Droid repository (merge request to fdroiddata); reproducible build preferred |
+| Distribution | GitHub Releases (APK signed with our key) and the official F-Droid repository, reproducible: F-Droid publishes the same signed APK |
+| Signing | Own release key kept outside the repo (certificate SHA-256 in [release.md](release.md#signing)); must be backed up |
+| Updates | GitHub installs: the app checks GitHub Releases and offers the APK via the browser; F-Droid installs: F-Droid updates |
 | Source | https://github.com/edname/send-vis-android, branch `main` |
 | Reachability | Main actions in the middle of the screen (tall collapsing header, like One UI); settings stay in the top bar |
 | Look | Material 3, one fixed blue palette; light theme and a true-black OLED dark theme (grey cards, dimmed buttons, inverted QR code), following the system setting |
@@ -28,9 +30,10 @@ Updated 2026-12-17. Version **0.1.0** (`versionCode` 1), not released yet.
 
 ## Next steps
 
-1. Decide the signing option (F-Droid key or our own reproducible key) — [release.md](release.md#reproducible-build).
-2. Tag `v0.1.0`, run `fdroid lint` / `fdroid build`, open the fdroiddata merge request.
-3. Test on a real phone (Android 12+) and with large files (hundreds of MB).
+1. Publish v0.1.0 on GitHub Releases (`scripts/release.sh`, upload by hand — [release.md](release.md#publishing-on-github)).
+2. Check the update card against the real release (a local build with a lower version).
+3. Run `fdroid lint` / `fdroid build`, open the fdroiddata merge request.
+4. Test on a real phone (Android 12+) and with large files (hundreds of MB).
 
 ## Backlog
 

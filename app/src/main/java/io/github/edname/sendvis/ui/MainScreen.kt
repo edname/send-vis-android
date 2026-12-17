@@ -86,6 +86,7 @@ import io.github.edname.sendvis.BuildConfig
 import io.github.edname.sendvis.R
 import io.github.edname.sendvis.data.HistoryEntry
 import io.github.edname.sendvis.data.Store
+import io.github.edname.sendvis.update.Release
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -145,6 +146,7 @@ fun MainScreen(vm: MainViewModel) {
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            vm.update?.let { u -> item { UpdateCard(u, onLater = vm::skipUpdate) } }
             when (val p = vm.phase) {
                 is Phase.Done -> item { ResultCard(p.entry, onQr = { qrFor = it }, onNew = vm::reset) }
                 is Phase.Uploading -> item { ProgressCard(vm, p) }
@@ -444,6 +446,14 @@ private fun SettingsDialog(vm: MainViewModel, onDismiss: () -> Unit) {
                     Text(stringResource(R.string.auto_upload), Modifier.weight(1f))
                     Switch(checked = vm.autoUpload, onCheckedChange = vm::changeAutoUpload, colors = switchColors())
                 }
+                if (vm.fromFdroid) {
+                    Text(stringResource(R.string.updates_fdroid), style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.check_updates), Modifier.weight(1f))
+                        Switch(checked = vm.checkUpdates, onCheckedChange = vm::changeCheckUpdates, colors = switchColors())
+                    }
+                }
                 Text(
                     stringResource(R.string.about, BuildConfig.VERSION_NAME),
                     style = MaterialTheme.typography.bodySmall,
@@ -458,6 +468,32 @@ private fun SettingsDialog(vm: MainViewModel, onDismiss: () -> Unit) {
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/** A newer version on GitHub: the browser downloads the APK, the system installs it. */
+@Composable
+private fun UpdateCard(release: Release, onLater: () -> Unit) {
+    val context = LocalContext.current
+    OutlinedCard(Modifier.fillMaxWidth(), border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.update_title, release.version), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.update_text),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, (release.apkUrl ?: release.pageUrl).toUri())) },
+                    colors = primaryButtonColors(),
+                ) { Text(stringResource(R.string.update_download)) }
+                TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, release.pageUrl.toUri())) }) {
+                    Text(stringResource(R.string.update_whats_new))
+                }
+                TextButton(onClick = onLater) { Text(stringResource(R.string.update_later)) }
+            }
+        }
+    }
 }
 
 private fun copyLink(context: Context, link: String) {

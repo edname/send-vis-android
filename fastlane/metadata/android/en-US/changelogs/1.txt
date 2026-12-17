@@ -1,1 +1,5 @@
-First release: share photos and files to a Send server, encrypted on the phone; link, QR code, history.
+First release.
+* Share photos and files to a Send server (default send.vis.ee); encrypted on the phone.
+* Link with copy, share and QR code; upload history with delete.
+* Light theme and true-black OLED dark theme; main buttons within thumb reach.
+* Notifies about new versions on GitHub (not for F-Droid installs).

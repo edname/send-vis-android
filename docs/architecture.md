@@ -22,6 +22,7 @@ All code lives in `app/src/main/java/io/github/edname/sendvis/`.
 | `send/SendModels.kt` | Protocol data types: `UploadSource` (what to upload), `UploadResult`, `ServerConfig` (+ fallback values for send.vis.ee), `UploadInfo`, `SendException`. |
 | `data/UriSource.kt` | `UploadSource` implementations: `UriSource` (a `content://` URI; reads name/size/type, copies to cache when the size is unknown) and `TextSource` (shared text → `.txt`). |
 | `data/Store.kt` | `Store`: settings (server, expiry, download limit, auto-upload) and history in SharedPreferences; `HistoryEntry` (one finished upload, JSON-serialised). |
+| `update/UpdateChecker.kt` | Asks GitHub Releases for a newer version (see [Update check](#update-check)); version comparison, F-Droid installer detection. |
 | `ui/MainActivity.kt` | Entry point and share target: turns `ACTION_SEND` / `ACTION_SEND_MULTIPLE` (streams or text) into ViewModel calls. |
 | `ui/MainViewModel.kt` | All app state and logic: selected files, `Phase` state machine, limits from the server, upload/cancel, history refresh and delete, error messages. |
 | `ui/MainScreen.kt` | Compose UI (large collapsing header so the main actions sit mid-screen, in thumb reach; collapsed while a result is shown): file card, expiry/download pickers, progress, result card with QR, history list, QR and settings dialogs, copy/share helpers. |
@@ -41,6 +42,7 @@ Other parts of the repository:
 | `app/src/test/…/SendCryptoTest.kt` | Offline crypto tests (RFC vectors, sizes, round trips). |
 | `app/src/test/…/SendClientLiveTest.kt` | Optional upload to a real server (see [testing.md](testing.md)). |
 | `gradle/libs.versions.toml` | Every dependency and plugin version. |
+| `scripts/release.sh` | Builds the release APK and signs it with the key kept outside the repo ([release.md](release.md#signing)). |
 | `fastlane/metadata/android/en-US/` | F-Droid store listing: texts, changelogs, icon, screenshots. |
 | `docs/` | Documentation (see the table in `AGENTS.md`), `icon.svg` (source of the 512 px store icon), `fdroiddata/` (draft F-Droid metadata). |
 
@@ -81,11 +83,23 @@ ViewModel functions.
 
 ## Persistence and privacy
 
-- SharedPreferences file `sendvis`: `server`, `expire`, `downloads`, `autoUpload`, `history` (JSON array, max 50).
+- SharedPreferences file `sendvis`: `server`, `expire`, `downloads`, `autoUpload`, `checkUpdates`, `skippedVersion`,
+  `history` (JSON array, max 50).
 - History entries contain the full link with the secret and the owner token, so backups and device transfer are
   disabled (`allowBackup="false"` and the backup rule files).
 - Files with unknown size are copied to `cacheDir/shared/` and deleted after a successful upload.
-- The only network traffic is to the configured Send server. No analytics, no other hosts.
+- Network traffic: the configured Send server, and — unless installed from F-Droid or switched off — one request to
+  `api.github.com` per app start for the update check. No analytics, no other hosts.
+
+## Update check
+
+- At start, `MainViewModel` calls `UpdateChecker.newerThan(VERSION_NAME)`: `GET
+  https://api.github.com/repos/edname/send-vis-android/releases/latest`, ignoring drafts and pre-releases.
+- A newer version shows a card: **Download** opens the `sendvis-X.Y.Z.apk` asset in the browser, Android's installer
+  then updates the app (same signature required); **What's new** opens the release page; **Later** skips that version.
+- The app never installs anything itself and has no install permission.
+- Skipped entirely when the installer is an F-Droid client (`org.fdroid.fdroid`, Droid-ify, Neo Store, …); the
+  settings then say updates come through F-Droid. Otherwise a settings switch turns it off.
 
 ## Threading and errors
 

@@ -15,6 +15,10 @@ captures/
 keystore.properties
 release.properties
 signing.properties
+*-release.properties
 .env
 .env.*
 google-services.json
+
+# Signed release APKs (scripts/release.sh)
+/dist/

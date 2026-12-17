@@ -1,0 +1,36 @@
+#!/bin/sh
+# Builds the release APK exactly as F-Droid does (unsigned), then signs a copy with our release key.
+# The signing key never enters this repository. Point SENDVIS_SIGNING at a properties file kept elsewhere:
+#   storeFile=/path/to/sendvis-release.jks
+#   storePassword=...
+#   keyAlias=sendvis
+#   keyPassword=...
+# Usage: SENDVIS_SIGNING=/path/to/sendvis-release.properties scripts/release.sh
+# Output: dist/sendvis-<versionName>.apk and its .sha256 (dist/ is git-ignored). See docs/release.md.
+set -eu
+cd "$(dirname "$0")/.."
+
+: "${SENDVIS_SIGNING:?set SENDVIS_SIGNING to the signing properties file (see docs/release.md)}"
+prop() { sed -n "s/^$1=//p" "$SENDVIS_SIGNING"; }
+STORE=$(prop storeFile); ALIAS=$(prop keyAlias)
+SENDVIS_STORE_PASS=$(prop storePassword); SENDVIS_KEY_PASS=$(prop keyPassword)
+export SENDVIS_STORE_PASS SENDVIS_KEY_PASS
+
+SDK=${ANDROID_HOME:-$(sed -n 's/^sdk.dir=//p' local.properties)}
+BT=$(ls -d "$SDK"/build-tools/*/ | sort -V | tail -1)
+
+if [ -n "$(git status --porcelain)" ]; then echo "Working tree is not clean; commit first." >&2; exit 1; fi
+
+./gradlew --quiet clean testDebugUnitTest assembleRelease
+VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+UNSIGNED=app/build/outputs/apk/release/app-release-unsigned.apk
+OUT=dist/sendvis-$VERSION.apk
+mkdir -p dist
+
+"$BT/zipalign" -c -P 16 4 "$UNSIGNED"
+"$BT/apksigner" sign --ks "$STORE" --ks-key-alias "$ALIAS" \
+  --ks-pass env:SENDVIS_STORE_PASS --key-pass env:SENDVIS_KEY_PASS --out "$OUT" "$UNSIGNED"
+rm -f "$OUT.idsig"
+"$BT/apksigner" verify --print-certs "$OUT" | grep -E "Signer #1 certificate (DN|SHA-256)"
+(cd dist && shasum -a 256 "sendvis-$VERSION.apk" > "sendvis-$VERSION.apk.sha256" && cat "sendvis-$VERSION.apk.sha256")
+echo "Ready: $OUT (tag v$VERSION, upload to the GitHub release)"

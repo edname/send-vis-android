@@ -16,9 +16,11 @@ app/src/main/java/io/github/edname/sendvis/
   send/        protocol: crypto (SendCrypto.kt), server client (SendClient.kt), data types (SendModels.kt)
   data/        settings + history (Store.kt), file/text sources (UriSource.kt)
   ui/          activity + share target, ViewModel (all state/logic), Compose screen, theme, QR, formatting
+  update/      GitHub release check (notify only)
 app/src/main/res/   strings.xml (all UI text), launcher icon, backup exclusion rules
 app/src/test/       SendCryptoTest (offline), SendClientLiveTest (opt-in, real server)
 gradle/libs.versions.toml   every dependency/plugin version
+scripts/release.sh   build + sign the release APK (key stays outside the repo)
 fastlane/metadata/android/en-US/   F-Droid store listing
 docs/               documentation (below), icon.svg, fdroiddata/ (F-Droid metadata draft)
 ```
@@ -54,7 +56,8 @@ JDK 17+ in `JAVA_HOME`; Android SDK with platform 37.2 (AGP installs it when lic
   personal data. `.gitignore` blocks the usual secret files.
 - **F-Droid**: FOSS dependencies only, from `google()` / `mavenCentral()`; no Google Play Services, Firebase, analytics
   or ads. Add new versions to `gradle/libs.versions.toml`.
-- **Never change** `applicationId` `io.github.edname.sendvis`.
+- **Never change** `applicationId` `io.github.edname.sendvis` or the signing key; never put the key or its passwords
+  in the repository.
 - **Protocol compatibility**: the browser must be able to open every link. Any change to `send/` needs
   `SendCryptoTest` to pass and a live upload opened in a browser ([testing.md](docs/testing.md)).
 - **Do not copy code** from timvisee/send (MPL-2.0) or ffsend (GPL-3.0) without following the license note in

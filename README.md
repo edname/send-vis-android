@@ -35,7 +35,12 @@ software is [timvisee/send](https://github.com/timvisee/send) (MPL-2.0); see als
 
 ## Install
 
-F-Droid: submission in preparation. Until then, build it yourself (below).
+- **GitHub**: download `sendvis-X.Y.Z.apk` from [Releases](https://github.com/edname/send-vis-android/releases).
+  The app tells you when a newer release is out (can be switched off in the settings).
+- **F-Droid**: submission in preparation. It will ship the same signed APK, so you can switch between both.
+
+Signing certificate SHA-256 (check with `apksigner verify --print-certs`):
+`68:88:FD:FE:F7:30:B2:BF:0B:0E:7F:4C:A1:35:D7:2A:F8:95:6E:33:26:C2:E2:01:8A:3A:4E:90:62:95:1C:1C`
 
 ## Build
 

@@ -12,8 +12,9 @@ AutoName: SendVis
 
 RepoType: git
 Repo: https://github.com/edname/send-vis-android.git
-# Reproducible builds (optional, after the first upstream-signed release exists):
-# Binaries: https://github.com/edname/send-vis-android/releases/download/v%v/sendvis-%v.apk
+# Reproducible build: F-Droid builds from source and, if the result matches this upstream-signed APK byte for byte,
+# publishes the upstream APK (same signature as GitHub Releases).
+Binaries: https://github.com/edname/send-vis-android/releases/download/v%v/sendvis-%v.apk
 
 Builds:
   - versionName: 0.1.0
@@ -23,7 +24,7 @@ Builds:
     gradle:
       - yes
 
-# AllowedAPKSigningKeys: <sha256 of the upstream signing certificate, only together with Binaries>
+AllowedAPKSigningKeys: 6888fdfef730b2bf0b0e7f4ca135d72af8956e3326c2e2018a3a4e9062951c1c
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
