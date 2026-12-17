@@ -11,6 +11,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import io.github.edname.sendvis.BuildConfig
@@ -65,11 +66,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var notice by mutableStateOf<String?>(null)
 
     @Volatile private var cancelled = false
+    private var refreshJob: Job? = null
 
     init {
         applyConfig(ServerConfig.FALLBACK)
         loadConfig()
-        refreshHistory()
         checkForUpdate()
     }
 
@@ -93,11 +94,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         update = null
     }
 
-    /** Drops history entries the server no longer has (download limit reached, expired or deleted elsewhere). */
-    private fun refreshHistory() {
+    /**
+     * Drops history entries the server no longer has (download limit reached, expired or deleted elsewhere).
+     * Called from MainActivity.onResume; a check still running is not started twice.
+     */
+    fun refreshHistory() {
         val snapshot = history
-        if (snapshot.isEmpty()) return
-        viewModelScope.launch {
+        if (snapshot.isEmpty() || refreshJob?.isActive == true) return
+        refreshJob = viewModelScope.launch {
             val gone = withContext(Dispatchers.IO) {
                 snapshot.filter { e ->
                     runCatching { SendClient(e.server).info(e.id, e.ownerToken) == null }.getOrDefault(false)

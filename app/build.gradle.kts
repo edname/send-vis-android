@@ -13,8 +13,8 @@ android {
         minSdk = 26 // java.util.Base64, adaptive icons
         targetSdk = 36 // 37 not tested yet
         // Release: bump both, add fastlane/metadata/android/en-US/changelogs/<versionCode>.txt, tag vX.Y.Z.
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.1.2"
     }
 
     buildTypes {

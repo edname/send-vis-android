@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-17. Version **0.1.1** (`versionCode` 2); published on [GitHub Releases](https://github.com/edname/send-vis-android/releases/tag/v0.1.1) (`v0.1.0` is only a tag).
+Updated 2026-12-17. Version **0.1.2** (`versionCode` 3); tag `v0.1.2` pushed, GitHub release upload pending (0.1.1 is the latest published one; `v0.1.0` is only a tag).
 
 ## Decisions
 

@@ -17,9 +17,9 @@ Repo: https://github.com/edname/send-vis-android.git
 Binaries: https://github.com/edname/send-vis-android/releases/download/v%v/sendvis-%v.apk
 
 Builds:
-  - versionName: 0.1.1
-    versionCode: 2
-    commit: v0.1.1
+  - versionName: 0.1.2
+    versionCode: 3
+    commit: v0.1.2
     subdir: app
     gradle:
       - yes
@@ -28,5 +28,5 @@ AllowedAPKSigningKeys: 6888fdfef730b2bf0b0e7f4ca135d72af8956e3326c2e2018a3a4e906
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 0.1.1
-CurrentVersionCode: 2
+CurrentVersion: 0.1.2
+CurrentVersionCode: 3

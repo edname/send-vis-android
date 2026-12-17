@@ -20,6 +20,12 @@ class MainActivity : ComponentActivity() {
         setContent { SendVisTheme { MainScreen(vm) } }
     }
 
+    /** Every return to the app re-checks the history, so uploads downloaded elsewhere disappear right away. */
+    override fun onResume() {
+        super.onResume()
+        vm.refreshHistory()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)

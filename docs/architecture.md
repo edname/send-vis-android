@@ -64,8 +64,9 @@ Other parts of the repository:
 5. The link (`url#secret`) is stored as a `HistoryEntry`, cached copies are deleted, the screen shows the result.
 
 **History**
-- On start, entries past their expiry are dropped; then `/api/info` is asked for every entry and those the server no
-  longer has (download limit reached, deleted) are removed.
+- On start, entries past their expiry are dropped. Each time the app comes to the foreground (`onResume`),
+  `/api/info` is asked for every entry and those the server no longer has (download limit reached, deleted) are
+  removed, so an upload downloaded on another device disappears when you return to the app.
 - Delete removes the entry locally and calls `/api/delete` with the owner token.
 
 ## State
