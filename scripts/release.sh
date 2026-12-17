@@ -28,10 +28,23 @@ OUT=dist/sendvis-$VERSION.apk
 mkdir -p dist
 
 "$BT/zipalign" -c -P 16 4 "$UNSIGNED"
-"$BT/apksigner" sign --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true \
+# --alignment-preserved: keep Gradle's zip layout byte for byte. Without it apksigner adds alignment padding to
+# entry headers, and F-Droid (which copies our signature onto its own unsigned build) can no longer verify the APK.
+"$BT/apksigner" sign --alignment-preserved true \
+  --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true \
   --ks "$STORE" --ks-key-alias "$ALIAS" \
   --ks-pass env:SENDVIS_STORE_PASS --key-pass env:SENDVIS_KEY_PASS --out "$OUT" "$UNSIGNED"
 rm -f "$OUT.idsig"
+# The signed APK must be the unsigned one plus only the APK Signing Block (what F-Droid's signature copy expects).
+python3 - "$UNSIGNED" "$OUT" <<'PY'
+import struct, sys
+u, s = (open(f, "rb").read() for f in sys.argv[1:3])
+eocd = u.rfind(b"PK\x05\x06")
+cd_start = struct.unpack("<I", u[eocd + 16:eocd + 20])[0]
+if s[:cd_start] != u[:cd_start]:
+    sys.exit("Signed APK changed the zip entries; F-Droid could not reproduce it.")
+print("Zip entries byte-identical to the unsigned build.")
+PY
 "$BT/apksigner" verify --print-certs "$OUT" | grep -E "certificate (DN|SHA-256 digest)"
 (cd dist && shasum -a 256 "sendvis-$VERSION.apk" > "sendvis-$VERSION.apk.sha256" && cat "sendvis-$VERSION.apk.sha256")
 echo "Ready: $OUT (tag v$VERSION, upload to the GitHub release)"

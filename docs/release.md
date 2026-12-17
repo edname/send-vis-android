@@ -75,8 +75,10 @@ F-Droid, so users can switch between the two without reinstalling.
    fdroid build -v -l io.github.edname.sendvis   # needs fdroidserver + Android SDK, or the fdroidserver docker image
    ```
 3. Fork https://gitlab.com/fdroid/fdroiddata, create branch `io.github.edname.sendvis`, commit "New app: SendVis" adding
-   `metadata/io.github.edname.sendvis.yml` (draft:
-   [`fdroiddata/metadata/io.github.edname.sendvis.yml`](fdroiddata/metadata/io.github.edname.sendvis.yml)).
+   `metadata/io.github.edname.sendvis.yml` (copy of
+   [`fdroiddata/metadata/io.github.edname.sendvis.yml`](fdroiddata/metadata/io.github.edname.sendvis.yml); it is kept
+   in the exact `fdroid rewritemeta` format, so no comments in it). `Binaries` + `AllowedAPKSigningKeys` make F-Droid
+   build from source and ship the upstream-signed APK when they match byte for byte (same signature as GitHub).
 4. Open the merge request with the "App inclusion" template and tick its checklist. In the description mention: client
    for the public timvisee/send server (MPL-2.0), the operator's consent (timvisee/send#247), configurable server,
    unit tests, reproducibility check.
