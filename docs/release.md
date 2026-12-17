@@ -88,6 +88,11 @@ F-Droid, so users can switch between the two without reinstalling.
 5. The MR pipeline (`fdroid lint`, `fdroid build`) must pass; answer the reviewers. After the merge the app appears in
    the catalogue within a few days.
 
+Notes from the fdroiddata MR template (checked 2026-12-17): `commit` must be the full hash (not a tag), `AuthorName`
+is required, avoid wide categories (only "File Transfer"), title "New app: SendVis", and the inclusion policy asks
+for **at least 6 months of public, active maintenance** unless an exception is declared. The repository went public on
+2026-12-17. The operator's consent goes into the MR as the link to timvisee/send#247.
+
 ## Known risks
 
 - **Recent toolchain**: compileSdk 37.2, AGP 9.5.3, Gradle 9.9.4, Kotlin 2.5.0 (OkHttp 5.5 and Compose BOM 2026.12

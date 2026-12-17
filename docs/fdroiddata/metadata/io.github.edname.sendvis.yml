@@ -1,7 +1,7 @@
 Categories:
   - File Transfer
-  - Internet
 License: GPL-3.0-only
+AuthorName: Ed
 SourceCode: https://github.com/edname/send-vis-android
 IssueTracker: https://github.com/edname/send-vis-android/issues
 Changelog: https://github.com/edname/send-vis-android/tree/HEAD/fastlane/metadata/android/en-US/changelogs
@@ -15,7 +15,7 @@ Binaries: https://github.com/edname/send-vis-android/releases/download/v%v/sendv
 Builds:
   - versionName: 0.1.2
     versionCode: 3
-    commit: v0.1.2
+    commit: 230caf52c866f89e9e4b0f3f74cfe71008fc2c76
     subdir: app
     gradle:
       - yes
