@@ -85,6 +85,8 @@ For a multi-file upload the blob is a stored (uncompressed) ZIP; each file's byt
 | 2026-12-17 | Emulator (Android 10, AOSP Gallery): share 2 photos | browser showed `Send-Archive.zip` with `photo1.jpg` (298.6 KB) and `photo2.png` (592 B); SHA-256 of both matched the originals |
 | 2026-12-17 | Emulator: share 1 photo (quick-share button) | SHA-256 of the download matched |
 | 2026-12-17 | Emulator: in-app picker, 5-minute expiry, delete from history | upload OK, server returned 404 after delete |
+| 2026-12-17 | Emulator: light and OLED dark theme (main screen, result, settings, QR dialog) | all text and button outlines readable in both |
+| 2026-12-17 | Inverted QR code (dark theme), decoded from a screenshot with ZXing | correct link after inverting back; plain ZXing without its inverted mode does not read it, hence the "Invert colours" button |
 | 2026-12-17 | Release reproducibility | identical APK from two clean builds and from another directory (see [release.md](release.md#reproducible-build)) |
 
-Not tested yet: a real phone, files of hundreds of MB, Android 12+ (dynamic colours, photo picker).
+Not tested yet: a real phone, files of hundreds of MB, Android 12+ (photo picker).

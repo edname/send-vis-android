@@ -16,6 +16,7 @@ on its own. The recipient only needs a web browser.
 - Progress and cancel; copy, share or show the link as a **QR code**.
 - Upload history on the phone; delete an upload from the server at any time.
 - Works with any Send v3 server (settings).
+- Light theme and a true-black dark theme for OLED screens.
 - No ads, no tracking, no Google services. Free software (GPL-3.0).
 
 SendVis is an independent project, not affiliated with Mozilla or with the operator of send.vis.ee. The server

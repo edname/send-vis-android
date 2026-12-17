@@ -25,8 +25,8 @@ All code lives in `app/src/main/java/io/github/edname/sendvis/`.
 | `ui/MainActivity.kt` | Entry point and share target: turns `ACTION_SEND` / `ACTION_SEND_MULTIPLE` (streams or text) into ViewModel calls. |
 | `ui/MainViewModel.kt` | All app state and logic: selected files, `Phase` state machine, limits from the server, upload/cancel, history refresh and delete, error messages. |
 | `ui/MainScreen.kt` | Compose UI: file card, expiry/download pickers, progress, result card with QR, history list, QR and settings dialogs, copy/share helpers. |
-| `ui/Theme.kt` | Material 3 theme (dynamic colours on Android 12+, Send blue otherwise). |
-| `ui/Qr.kt` | QR code bitmap via ZXing core. |
+| `ui/Theme.kt` | Material 3 colour schemes: blue light theme and true-black OLED dark theme; dimmed button/switch colours for dark. No wallpaper colours. |
+| `ui/Qr.kt` | `QrCode` composable (ZXing core): black on white in light, inverted in dark; the QR dialog can switch back to black on white. |
 | `ui/Format.kt` | `formatSize()` for human-readable sizes. |
 
 Other parts of the repository:
@@ -35,6 +35,7 @@ Other parts of the repository:
 |---|---|
 | `app/src/main/AndroidManifest.xml` | One activity: launcher + share target (`*/*`), INTERNET permission, backup disabled. |
 | `app/src/main/res/values/strings.xml` | All UI text (English only) and plurals. |
+| `app/src/main/res/values*/themes.xml`, `colors.xml` | Window theme and start-up background for light and dark (match `ui/Theme.kt`). |
 | `app/src/main/res/xml/` | `data_extraction_rules.xml` (Android 12+) and `backup_rules.xml` (older): exclude everything from backups. |
 | `app/src/main/res/drawable/`, `mipmap-anydpi/` | Adaptive launcher icon (vector). |
 | `app/src/test/…/SendCryptoTest.kt` | Offline crypto tests (RFC vectors, sizes, round trips). |

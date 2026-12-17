@@ -10,8 +10,8 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,12 +29,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -47,6 +50,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -64,8 +68,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
@@ -163,7 +166,7 @@ fun MainScreen(vm: MainViewModel) {
 
 @Composable
 private fun FilesCard(vm: MainViewModel, onPickMedia: () -> Unit, onPickFiles: () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
+    OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (vm.files.isEmpty()) {
                 Text(stringResource(R.string.intro), style = MaterialTheme.typography.bodyMedium)
@@ -184,8 +187,14 @@ private fun FilesCard(vm: MainViewModel, onPickMedia: () -> Unit, onPickFiles: (
             }
             if (vm.phase is Phase.Preparing) LinearProgressIndicator(Modifier.fillMaxWidth())
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(onClick = onPickMedia) { Text(stringResource(R.string.add_photos)) }
-                FilledTonalButton(onClick = onPickFiles) { Text(stringResource(R.string.add_files)) }
+                FilledTonalButton(onClick = onPickMedia, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
+                    ButtonIcon(Icons.Default.Add)
+                    Text(stringResource(R.string.add_photos))
+                }
+                FilledTonalButton(onClick = onPickFiles, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
+                    ButtonIcon(Icons.Default.Add)
+                    Text(stringResource(R.string.add_files))
+                }
             }
             HorizontalDivider(Modifier.padding(vertical = 4.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -207,6 +216,7 @@ private fun FilesCard(vm: MainViewModel, onPickMedia: () -> Unit, onPickFiles: (
             val total = vm.files.sumOf { it.size }
             Button(
                 onClick = vm::upload,
+                colors = primaryButtonColors(),
                 enabled = vm.files.isNotEmpty() && vm.phase is Phase.Idle,
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -225,7 +235,14 @@ private fun Choice(label: String, value: Int, options: List<Int>, text: @Composa
     Column {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Box {
-            OutlinedButton(onClick = { open = true }) { Text(text(value)) }
+            OutlinedButton(
+                onClick = { open = true },
+                border = outlineBorder(),
+                contentPadding = PaddingValues(start = 16.dp, end = 8.dp),
+            ) {
+                Text(text(value))
+                Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                 options.forEach { o ->
                     DropdownMenuItem(text = { Text(text(o)) }, onClick = { onPick(o); open = false })
@@ -244,14 +261,14 @@ private fun expireLabel(seconds: Int): String = when {
 
 @Composable
 private fun ProgressCard(vm: MainViewModel, p: Phase.Uploading) {
-    Card(Modifier.fillMaxWidth()) {
+    OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val fraction = if (p.total > 0) (p.sent.toFloat() / p.total).coerceIn(0f, 1f) else 0f
             Text(stringResource(R.string.uploading), style = MaterialTheme.typography.titleMedium)
             vm.files.forEach { Text("• ${it.name}", maxLines = 1, overflow = TextOverflow.Ellipsis) }
             LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
             Text("${(fraction * 100).toInt()} %  ·  ${formatSize(p.sent)} / ${formatSize(p.total)}")
-            OutlinedButton(onClick = vm::cancel) { Text(stringResource(R.string.cancel)) }
+            OutlinedButton(onClick = vm::cancel, border = outlineBorder()) { Text(stringResource(R.string.cancel)) }
         }
     }
 }
@@ -265,7 +282,7 @@ private fun ErrorCard(message: String, onRetry: () -> Unit, onDismiss: () -> Uni
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(message, color = MaterialTheme.colorScheme.onErrorContainer)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+                Button(onClick = onRetry, colors = primaryButtonColors()) { Text(stringResource(R.string.retry)) }
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
             }
         }
@@ -278,6 +295,7 @@ private fun ResultCard(entry: HistoryEntry, onQr: (String) -> Unit, onNew: () ->
     Card(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.done_title), style = MaterialTheme.typography.titleMedium)
@@ -285,21 +303,24 @@ private fun ResultCard(entry: HistoryEntry, onQr: (String) -> Unit, onNew: () ->
             SelectionContainer {
                 Text(entry.link, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
             }
-            Box(
-                Modifier.fillMaxWidth(0.6f).align(Alignment.CenterHorizontally).aspectRatio(1f).background(Color.White),
-            ) {
-                val qr = remember(entry.link) { qrBitmap(entry.link) }
-                Image(qr, contentDescription = stringResource(R.string.qr), filterQuality = FilterQuality.None,
-                    modifier = Modifier.fillMaxWidth().aspectRatio(1f))
-            }
+            QrCode(entry.link, Modifier.fillMaxWidth(0.6f).align(Alignment.CenterHorizontally))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { copyLink(context, entry.link) }) { Text(stringResource(R.string.copy)) }
-                FilledTonalButton(onClick = { shareLink(context, entry) }) {
-                    Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
+                Button(onClick = { copyLink(context, entry.link) }, colors = primaryButtonColors()) {
+                    Text(stringResource(R.string.copy))
+                }
+                Button(
+                    onClick = { shareLink(context, entry) },
+                    colors = primaryButtonColors(),
+                    contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+                ) {
+                    ButtonIcon(Icons.Default.Share)
                     Text(stringResource(R.string.share))
                 }
-                OutlinedButton(onClick = { onQr(entry.link) }) { Text(stringResource(R.string.qr)) }
+                // On the primaryContainer card a tonal button would almost vanish; outline it in primary instead.
+                OutlinedButton(
+                    onClick = { onQr(entry.link) },
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                ) { Text(stringResource(R.string.qr)) }
             }
             TextButton(onClick = onNew) { Text(stringResource(R.string.new_upload)) }
         }
@@ -310,7 +331,7 @@ private fun ResultCard(entry: HistoryEntry, onQr: (String) -> Unit, onNew: () ->
 private fun HistoryRow(entry: HistoryEntry, onQr: (String) -> Unit, onDelete: (HistoryEntry) -> Unit) {
     val context = LocalContext.current
     var confirm by remember { mutableStateOf(false) }
-    Card(Modifier.fillMaxWidth()) {
+    OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -355,16 +376,17 @@ private fun expiryText(entry: HistoryEntry): String {
 
 @Composable
 private fun QrDialog(link: String, onDismiss: () -> Unit) {
+    // Fallback for scanners that cannot read the inverted (white-on-black) code of the dark theme.
+    var classic by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
-        text = {
-            Box(Modifier.fillMaxWidth().aspectRatio(1f).background(Color.White)) {
-                val qr = remember(link) { qrBitmap(link) }
-                Image(qr, contentDescription = stringResource(R.string.qr), filterQuality = FilterQuality.None,
-                    modifier = Modifier.fillMaxWidth().aspectRatio(1f))
+        dismissButton = {
+            if (isSystemInDarkTheme()) {
+                TextButton(onClick = { classic = !classic }) { Text(stringResource(R.string.qr_invert)) }
             }
         },
+        text = { QrCode(link, Modifier.fillMaxWidth(), inverted = isSystemInDarkTheme() && !classic) },
     )
 }
 
@@ -391,7 +413,7 @@ private fun SettingsDialog(vm: MainViewModel, onDismiss: () -> Unit) {
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.auto_upload), Modifier.weight(1f))
-                    Switch(checked = vm.autoUpload, onCheckedChange = vm::changeAutoUpload)
+                    Switch(checked = vm.autoUpload, onCheckedChange = vm::changeAutoUpload, colors = switchColors())
                 }
                 Text(
                     stringResource(R.string.about, BuildConfig.VERSION_NAME),
@@ -428,3 +450,14 @@ private fun shareLink(context: Context, entry: HistoryEntry) {
     }
     context.startActivity(chooser)
 }
+
+/** Leading icon inside a button, sized and spaced as Material 3 specifies. */
+@Composable
+private fun ButtonIcon(icon: ImageVector) {
+    Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+}
+
+/** Outlined buttons use the full-strength `outline` colour so their edge is clearly visible in both themes. */
+@Composable
+private fun outlineBorder() = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)

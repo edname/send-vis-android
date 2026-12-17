@@ -20,6 +20,7 @@
     <string name="copied">Link copied</string>
     <string name="share">Share</string>
     <string name="qr">QR code</string>
+    <string name="qr_invert">Invert colours</string>
     <string name="new_upload">New upload</string>
     <string name="history">Your uploads</string>
     <string name="delete">Delete</string>
